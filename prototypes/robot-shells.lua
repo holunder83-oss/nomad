@@ -12,7 +12,15 @@ local artillery = data.raw.technology["artillery"]
 local prototypes_list = {}
 for _, kind in pairs(config.KINDS) do
   local capsule = data.raw.capsule[kind.capsule]
-  local capsule_icon = capsule and (capsule.icon or (capsule.icons and capsule.icons[1].icon))
+  -- Bild samt Groesse uebernehmen: Mods wie bobwarfare ersetzen es durch 32er-Bilder (Ladefehler 1.1.1).
+  -- Die Skalierung gleicht die Groesse aus, damit die Kapsel immer gleich gross erscheint.
+  local capsule_icon, capsule_size = nil, 64
+  if capsule and capsule.icon then
+    capsule_icon, capsule_size = capsule.icon, capsule.icon_size or 64
+  elseif capsule and capsule.icons and capsule.icons[1] then
+    capsule_icon, capsule_size = capsule.icons[1].icon, capsule.icons[1].icon_size or capsule.icon_size or 64
+  end
+  local size_factor = 64 / capsule_size
 
   -- Geschoss: Flugbild der Artillerie, beim Einschlag Explosion und Roboter
   local projectile = table.deepcopy(vanilla_projectile)
@@ -47,7 +55,7 @@ for _, kind in pairs(config.KINDS) do
   shell.icons =
   {
     {icon = vanilla_shell.icon, icon_size = vanilla_shell.icon_size or 64},
-    {icon = capsule_icon, icon_size = 64, scale = 0.3, shift = {8, 8}}
+    {icon = capsule_icon, icon_size = capsule_size, scale = 0.3 * size_factor, shift = {8, 8}}
   }
   shell.ammo_type.action.action_delivery.projectile = kind.projectile
   shell.ammo_category = "ncs-robot-shell" -- passt in Bodenartillerie und Orbitalkanone (siehe unten)
@@ -76,7 +84,7 @@ for _, kind in pairs(config.KINDS) do
     icons =
     {
       {icon = "__base__/graphics/technology/artillery.png", icon_size = 256},
-      {icon = capsule_icon, icon_size = 64, scale = 0.75, shift = {38, 38}}
+      {icon = capsule_icon, icon_size = capsule_size, scale = 0.75 * size_factor, shift = {38, 38}}
     },
     effects = {{type = "unlock-recipe", recipe = kind.shell}},
     prerequisites = {"artillery", kind.technology},
