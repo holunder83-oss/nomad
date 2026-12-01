@@ -121,7 +121,9 @@ local function open_choice(player, ships)
   for _, ship in pairs(ships) do
     local caption = ship.name
     if mother and ship.index == mother.index then caption = {"ncs-recall.mothership", ship.name} end
-    frame.add{type = "button", name = SHIP_BUTTON, caption = caption, tags = {platform = ship.index},
+    -- Name pro Schiff eindeutig (Factorio verbietet gleiche Namen im selben Fenster, Absturz in 1.1.1)
+    frame.add{type = "button", name = SHIP_BUTTON .. "_" .. ship.index, caption = caption,
+      tags = {platform = ship.index, ncs_recall_ship = true},
       tooltip = {"ncs-recall.ship-tooltip", ship.name}}.style.horizontally_stretchable = true
   end
 end
@@ -129,13 +131,14 @@ end
 function recall.on_gui_click(event)
   local element = event.element
   if not (element and element.valid) then return end
-  if element.name ~= BUTTON and element.name ~= SHIP_BUTTON then return end
+  local is_ship_button = element.tags and element.tags.ncs_recall_ship == true
+  if element.name ~= BUTTON and not is_ship_button then return end
   local player = game.get_player(event.player_index)
   local planet = planet_of(player)
   if not planet then close_choice(player) return end
   local ships = ships_in_orbit(player.force, planet)
 
-  if element.name == SHIP_BUTTON then
+  if is_ship_button then
     local index = element.tags and element.tags.platform
     for _, ship in pairs(ships) do
       if ship.index == index then return recall_to(player, ship) end
