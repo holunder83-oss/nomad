@@ -475,4 +475,40 @@ function suit.on_pre_player_died(event)
   end
 end
 
+
+-- T.H.U.D „Step out onto the deck“ (User, 2026-12-03: „Step out sollten wir mit unserem Raumanzug verbinden“):
+-- Thud holt den Spieler mit leave_space_platform in seiner normalen Figur aufs Deck. Danach (wenige Ticks später,
+-- damit Nomads eigenes Einsteigen – kurz eine normale Figur auf dem Deck – nicht dazwischenfunkt) wird daraus die
+-- Anzug-Figur, sofern „Raumanzug“ erforscht ist und das Schiff aussteigen erlaubt (im Orbit bzw. Flugtauglich).
+-- Ohne Forschung bleibt Thuds normales Aussteigen, wie es ist.
+function suit.on_controller_changed(event)
+  storage.ncs_suit_adopt = storage.ncs_suit_adopt or {}
+  storage.ncs_suit_adopt[event.player_index] = true
+end
+
+local function adopt(player)
+  if not (player and player.valid) then return end
+  if player.physical_controller_type ~= defines.controllers.character then return end
+  local character = player.character
+  if not (character and character.valid and character.name == "character") then return end
+  local platform = character.surface.platform
+  if not (platform and platform.valid) then return end
+  local tech = player.force.technologies[TECH]
+  if not (tech and tech.researched) or not in_orbit(platform) then return end
+  if swap_character(player, platform.surface, character.position, SUIT_CHARACTER) then
+    wear_suit_armor(player.character)
+    achievements.on_spacewalk(player)
+    log("[nomad] Raumanzug: " .. player.name .. " per T.H.U.D ausgestiegen, Anzug angezogen")
+  end
+  suit.update_button(player)
+end
+
+-- Alle paar Ticks (control.lua): vorgemerkte Spieler prüfen.
+function suit.adopt_pending()
+  local pending = storage.ncs_suit_adopt
+  if not (pending and next(pending)) then return end
+  storage.ncs_suit_adopt = {}
+  for index in pairs(pending) do adopt(game.get_player(index)) end
+end
+
 return suit
