@@ -29,6 +29,16 @@ data:extend(
     order = "1"
   },
   {
+    -- Labore (User, 2026-12-04): "space" = nur im All (Nomad-Regel, prototypes/lab-rules.lua),
+    -- "everywhere" = wirklich ueberall (auch Biolabor, ohne Heizung auf Aquilo), "vanilla" = wie im Grundspiel
+    type = "string-setting",
+    name = "ncs-lab-rules",
+    setting_type = "startup",
+    default_value = "space",
+    allowed_values = {"space", "everywhere", "vanilla"},
+    order = "0a"
+  },
+  {
     -- Lautstaerke der Versorgungskapsel in Prozent (prototypes/supply-capsule.lua), seit 1.0.15
     type = "int-setting",
     name = "ncs-capsule-volume",

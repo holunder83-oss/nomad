@@ -4,6 +4,11 @@
 -- Planetengebundene Sonderlabore (z. B. das Cerys-Labor, das eine nur auf Cerys vorhandene Strahlung braucht)
 -- bleiben unveraendert: Druck und Schwerkraft zu ersetzen wuerde sie sonst nirgends mehr baubar machen.
 
+-- Einstellung ncs-lab-rules: "vanilla" = Labore bleiben wie im Grundspiel (keine Aenderung, keine Skript-Regel),
+-- "everywhere" = Labore ueberall: Druck/Schwerkraft-Bedingungen weg (auch Biolabor), keine Heizung (Aquilo).
+local lab_mode = settings.startup["ncs-lab-rules"] and settings.startup["ncs-lab-rules"].value or "space"
+if lab_mode == "vanilla" then return end
+
 local surface_util = require("prototypes.surface-util")
 
 local space_only =
@@ -32,7 +37,17 @@ for name, lab in pairs(data.raw["lab"]) do
     end
   end
 
-  if not surface_util.allowed_in_space(conditions) then
+  if lab_mode == "everywhere" then
+    -- Andere Bedingungen (z. B. Cerys-Strahlung) bleiben; mit T.H.U.D stehen sie in dessen mod-data
+    local rest = conditions[1] and table.deepcopy(conditions) or nil
+    if thud then
+      lab.surface_conditions = nil
+      if thud_conditions then thud_conditions.data[name] = rest end
+    else
+      lab.surface_conditions = rest
+    end
+    lab.heating_energy = nil
+  elseif not surface_util.allowed_in_space(conditions) then
     table.insert(exempt, name)
   elseif thud then
     -- T.H.U.D hat die Bedingungen schon abgenommen und legt Labore still, deren alte Bedingungen nicht passen
