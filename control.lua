@@ -29,6 +29,7 @@ local ending = require("scripts.ending")
 local start_fluids = require("scripts.start-fluids")
 local tungsten_drill = require("scripts.tungsten-drill")
 local surface_planet = require("scripts.surface-planet")
+local hub_quality = require("scripts.hub-quality")
 
 local SHIP_NAME = "Mutterschiff"
 local STARTER_PACK = "ncs-mothership-starter-pack"
@@ -567,6 +568,8 @@ local function on_research_changed(event)
   end
 end
 script.on_event(defines.events.on_research_finished, on_research_changed)
+-- Mutterschiff-Hub-Qualitaet: Treffer auf den Hub des Mutterschiffs werden kleiner (scripts/hub-quality.lua)
+script.on_event(defines.events.on_entity_damaged, hub_quality.on_entity_damaged, hub_quality.FILTER)
 script.on_event(defines.events.on_research_reversed, on_research_changed)
 -- Jeden Tick: Roboter-Granaten (eigener Handler, on_tick nutzt der Spielstart; kehrt sofort zurueck, wenn keine
 -- Roboter unterwegs sind)
@@ -587,6 +590,7 @@ script.on_event(defines.events.on_player_changed_surface, achievements.on_player
 script.on_event(defines.events.on_script_trigger_effect, achievements.on_script_trigger_effect)
 script.on_nth_tick(3600, achievements.check)
 script.on_nth_tick(60, function(event)
+  hub_quality.remember()
   -- Mutterschiff nach dem Abheben mit T.H.U.D wiederfinden (Rueckholstrahl, Info-Fenster lesen storage.ships)
   for index in pairs(storage.ship_names) do
     local force = game.forces[index]
