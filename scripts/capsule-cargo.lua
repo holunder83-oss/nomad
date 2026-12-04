@@ -23,6 +23,10 @@
 --      Leichtbauteile, Raketentreibstoff), Standard aus (Grundspiel unveraendert), nur bei bereitstehender Rakete.
 --      storage.capsule_keep[unit] gilt fuer beide: Tabelle {[item] = true (ohne Haken) / false (mit Haken)},
 --      fehlt ein Item, gilt der Standard (Kapsel an, Silo aus); true (alter Stand) = alle ohne Haken.
+--   6. Seit 1.1.3 (Meldung KillerAnt: Kalzit auf Vulcanus kam nicht hoch, Lava fehlte): Kapsel waehrend des Baus
+--      behaelt nur noch 1 Ladung statt 2. Greifarme fuellen hoechstens bis 2 Ladungen, bei 2 war also nie etwas
+--      uebrig und sie blieben stehen, sobald eine andere Zutat fehlte. Mit 1 haben sie immer Platz, der Rest fliesst
+--      in den Frachtraum (Traglast). Dazu ein Hinweis im Fenster, welche Zutat fuer die Teile fehlt.
 
 local surface_planet = require("scripts.surface-planet")
 
@@ -54,8 +58,9 @@ end
 
 local GUI = "ncs-capsule-gui"
 local CHECKBOX = "ncs-capsule-send-excess"
+local MISSING = "ncs-capsule-missing"
 
-local KEEP_LOADS = 2 -- Kapsel waehrend des Baus
+local KEEP_LOADS = 1 -- Kapsel waehrend des Baus (bis 1.1.2: 2 = Greifarm-Limit, dann floss mit Greifarmen nichts)
 
 -- kind(name) aus control.lua: "capsule", "silo" oder nil (Traglast-Varianten eingeschlossen)
 local kind_of = function() return nil end
@@ -98,6 +103,49 @@ local function move_excess(capsule, recipe)
   end
 end
 
+-- Was fehlt fuer die naechste Ladung? Nur wenn die Kapsel/das Silo deswegen steht (Status Zutaten-/Fluessigkeitsmangel).
+local SHORTAGE =
+{
+  [defines.entity_status.item_ingredient_shortage] = true,
+  [defines.entity_status.fluid_ingredient_shortage] = true
+}
+local function missing_text(entity, recipe)
+  if not (recipe and SHORTAGE[entity.status]) then return nil end
+  local fluids = {}
+  for i = 1, entity.fluids_count or 0 do
+    local fluid = entity.get_fluid(i)
+    if fluid then fluids[fluid.name] = (fluids[fluid.name] or 0) + fluid.amount end
+  end
+  local input = entity.get_inventory(defines.inventory.crafter_input)
+  local list = {""}
+  for _, ingredient in pairs(recipe.ingredients) do
+    local have, proto
+    if ingredient.type == "fluid" then
+      have, proto = fluids[ingredient.name] or 0, prototypes.fluid[ingredient.name]
+    else
+      have, proto = input and input.get_item_count(ingredient.name) or 0, prototypes.item[ingredient.name]
+    end
+    if proto and have < ingredient.amount and #list < 12 then
+      if #list > 1 then table.insert(list, ", ") end
+      table.insert(list, {"", "[" .. ingredient.type .. "=" .. ingredient.name .. "] ", proto.localised_name})
+    end
+  end
+  if #list == 1 then return nil end
+  return {"ncs-capsule.missing", list}
+end
+
+local function refresh_missing(player)
+  local frame = player.gui.relative[GUI]
+  local label = frame and frame[MISSING]
+  if not label then return end
+  local entity = player.opened
+  if not (entity and player.opened_gui_type == defines.gui_type.entity and entity.valid and kind_of(entity.name)) then return end
+  local recipe = kind_of(entity.name) == "capsule" and ensure_recipe(entity) or entity.get_recipe()
+  local text = missing_text(entity, recipe)
+  label.visible = text ~= nil
+  if text then label.caption = text end
+end
+
 -- Kapseln werden gemerkt (storage.capsules), statt jede Sekunde alle Planeten zu durchsuchen (Optimierung 1.24.1).
 -- Neue kommen beim Bauen dazu (capsule_cargo.add aus control.lua); alle RESCAN Ticks einmal komplett nachzaehlen,
 -- falls eine per Skript (z. B. Traglast-Tausch) ohne Ereignis entstanden ist.
@@ -132,6 +180,9 @@ function capsule_cargo.update_all(names)
     else
       storage.capsules[id] = nil
     end
+  end
+  for _, player in pairs(game.connected_players) do
+    if player.gui.relative[GUI] then refresh_missing(player) end
   end
 end
 
@@ -176,6 +227,11 @@ function capsule_cargo.on_gui_opened(event)
     end
   end
   if not any then frame.add{type = "label", caption = {"ncs-capsule.no-ingredients"}} end
+  local label = frame.add{type = "label", name = MISSING, visible = false}
+  label.style.single_line = false
+  label.style.maximal_width = 260
+  label.style.font_color = {1, 0.75, 0.3}
+  refresh_missing(player)
 end
 
 function capsule_cargo.on_gui_closed(event)

@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.3
+Date: 2026-12-04
+  Features:
+    - New researches "Mothership hub: <quality>" (uncommon to legendary): the mothership hub withstands as much as a hub of that quality.
+    - New startup setting for labs: space only (default), everywhere, or like in the base game.
+    - With T.H.U.D, "Step out onto the deck" puts the player into the spacesuit once it is researched.
+  Changes:
+    - Supply capsule keeps only one load for the rocket parts while building, so inserters keep loading and ticked ingredients flow into the cargo hold even when another ingredient (e.g. lava on Vulcanus) is missing.
+    - The supply capsule and rocket silo window shows which ingredient or fluid is missing.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.2
 Date: 2026-12-01
   Bugfixes:
