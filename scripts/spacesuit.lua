@@ -489,6 +489,9 @@ end
 local function adopt(player)
   if not (player and player.valid) then return end
   if player.physical_controller_type ~= defines.controllers.character then return end
+  -- im Hub (eben per Knopf eingestiegen; die Figur bleibt dabei kurz als „character“ gemeldet) nie den Anzug anziehen,
+  -- sonst stand man danach fliegend auf dem Hub statt darin
+  if player.hub then return end
   local character = player.character
   if not (character and character.valid and character.name == "character") then return end
   local platform = character.surface.platform
