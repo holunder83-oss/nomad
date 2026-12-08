@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.4
+Date: 2026-12-08
+  Features:
+    - Ship sources (veins and fluid sources) of higher quality mine faster: +30% yield per quality level (legendary 250%). Added for Nomad Hive.
+  Bugfixes:
+    - Character logistic requests (sections, groups, trash setting) are no longer lost when the character is swapped (recall beam, respawn on the ship, spacesuit).
+    - The spacesuit button "Back into the hub" puts the player into the hub again instead of leaving them flying on top of it.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.3
 Date: 2026-12-04
   Features:

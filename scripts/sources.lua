@@ -40,14 +40,40 @@ local function remove_resources(marker, source)
   end
 end
 
+-- Qualitaet der Quelle (2026-12-05, Wunsch des Users): Bei unendlichen Lagerstaetten foerdern Bohrer und Pumpen
+-- im Verhaeltnis Menge / "normal" (Ergiebigkeit). Pro Qualitaetsstufe +30 % (wie bei Gebaeuden), legendaer 250 %.
+sources.BONUS_PER_LEVEL = 0.3
+
+local function amount_for(marker, source)
+  local level = marker.quality and marker.quality.level or 0
+  return math.floor(source.amount * (1 + sources.BONUS_PER_LEVEL * level) + 0.5)
+end
+
 -- Markierung gebaut: die Lagerstaette darunter anlegen.
 local function on_marker_built(marker)
   local source = BY_MARKER[marker.name]
   local p = marker.position
   local range = source.tiles and 1 or 0
+  local amount = amount_for(marker, source)
   for dx = -range, range do
     for dy = -range, range do
-      marker.surface.create_entity{name = source.resource, position = {p.x + dx, p.y + dy}, amount = source.amount}
+      marker.surface.create_entity{name = source.resource, position = {p.x + dx, p.y + dy}, amount = amount}
+    end
+  end
+end
+
+-- Bestehende Quellen (alte Spielstaende, geaenderter Bonus): Menge nach Qualitaet neu setzen.
+function sources.update_all()
+  for _, surface in pairs(game.surfaces) do
+    if surface.platform then
+      for _, marker in pairs(surface.find_entities_filtered{name = MARKERS}) do
+        local source = BY_MARKER[marker.name]
+        local p = marker.position
+        local amount = amount_for(marker, source)
+        for _, resource in pairs(surface.find_entities_filtered{name = source.resource, area = {{p.x - 1.5, p.y - 1.5}, {p.x + 1.5, p.y + 1.5}}}) do
+          resource.amount = amount
+        end
+      end
     end
   end
 end

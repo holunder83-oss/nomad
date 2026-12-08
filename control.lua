@@ -431,6 +431,7 @@ script.on_configuration_changed(function()
   suit.update_all()
   capacity.update_all()
   tungsten_drill.update_all_drills()
+  sources.update_all()
 end)
 
 script.on_load(function()

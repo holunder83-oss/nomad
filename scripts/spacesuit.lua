@@ -322,6 +322,30 @@ local function restore_quickbar(player, character, refs)
   end
 end
 
+-- Logistik-Anforderungen der Figur (Abschnitte, Gruppen, Haekchen) auf die neue Figur uebertragen.
+local function copy_logistics(from, to)
+  pcall(function() to.enable_logistics_while_moving = from.enable_logistics_while_moving end)
+  local ok, source = pcall(from.get_requester_point)
+  local ok2, target = pcall(to.get_requester_point)
+  if not (ok and ok2 and source and target) then return end
+  target.enabled = source.enabled
+  target.trash_not_requested = source.trash_not_requested
+  for i = target.sections_count, 1, -1 do
+    local section = target.get_section(i)
+    if section and section.is_manual then target.remove_section(i) end
+  end
+  for _, section in pairs(source.sections) do
+    if section.is_manual then
+      local copy = target.add_section(section.group ~= "" and section.group or nil)
+      if copy then
+        if section.group == "" then copy.filters = section.filters end
+        copy.active = section.active
+        copy.multiplier = section.multiplier
+      end
+    end
+  end
+end
+
 -- Spielfigur des Spielers gegen eine neue Figur des Typs `name` an `position` tauschen, Inventar uebertragen.
 -- Die alte Figur (z. B. die im Hub eingelagerte, die sich nicht versetzen laesst) wird danach entfernt.
 -- Gibt false zurueck, wenn die neue Figur nicht erzeugt werden konnte.
@@ -336,7 +360,10 @@ local function swap_character(player, surface, position, name)
   if not new then return false end
   new.color = player.color
   local quickbar = remember_quickbar(player)
-  if old and old.valid then copy_bonuses(old, new) end
+  if old and old.valid then
+    copy_bonuses(old, new)
+    pcall(copy_logistics, old, new)
+  end
   player.set_controller{type = defines.controllers.character, character = new}
   -- Inventar erst nach dem Wechsel: Dann meldet die Engine den Ruestungswechsel der neuen Figur, und Mods mit
   -- Boni an der Ruestung (z. B. Laufgeschwindigkeit von nb1-simple-bot-start) setzen sie dort neu.
