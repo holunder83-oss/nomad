@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.5
+Date: 2026-12-14
+  Features:
+    - New building: Cargo catapult. Shoots 500 kg to a ship in orbit using power alone, without fuel or ingredients. While charging it briefly draws 100 MW, then nothing until the next shot, so build plenty of accumulators. Charging takes longer on planets with higher gravity (10 s on Nauvis, 40 s on Vulcanus). After each shot it cools down for 60 s. Rocket lift capacity research also applies.
+    - New research "Cargo catapult" (1000 x red, green, blue, purple, yellow and space science).
+---------------------------------------------------------------------------------------------------
 Version: 1.1.4
 Date: 2026-12-08
   Features:

@@ -54,7 +54,8 @@ for level, factor in pairs(capacity.FACTORS) do
     {
       {type = "nothing", effect_description = {"ncs-tech.rocket-capacity",
         tostring(factor * (data.raw["rocket-silo"]["rocket-silo"].lift_weight or DEFAULT_LIFT) / 1000000),
-        tostring(factor * (data.raw["rocket-silo"]["ncs-supply-capsule"].lift_weight or DEFAULT_LIFT) / 1000)}}
+        tostring(factor * (data.raw["rocket-silo"]["ncs-supply-capsule"].lift_weight or DEFAULT_LIFT) / 1000),
+        tostring(factor * data.raw["rocket-silo"]["ncs-catapult"].lift_weight / 1000)}}
     },
     prerequisites = {level == 1 and "rocket-silo" or capacity.TECH_PREFIX .. (level - 1)},
     unit = {count = capacity.COSTS[level], ingredients = table.deepcopy(packs), time = 60},
