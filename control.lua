@@ -11,7 +11,6 @@ local jump = require("scripts.jump-drive")
 local info = require("scripts.info-gui")
 local suit = require("scripts.spacesuit")
 local capacity = require("scripts.rocket-capacity")
-local catapult = require("scripts.catapult")
 local hub_logistics = require("scripts.hub-logistics")
 local hub_supply = require("scripts.hub-supply")
 local rocket_ride = require("scripts.rocket-ride")
@@ -297,13 +296,8 @@ for _, filter in pairs(capacity.FILTER) do
 end
 
 -- Haekchen "Als Fracht hochschicken" (scripts/capsule-cargo.lua): Kapseln und seit 1.0.12 auch Raketensilos
-local CARGO_NAMES, CATAPULT_NAMES = {}, {}
-for _, filter in pairs(capacity.FILTER) do
-  -- Das Katapult hat keine Zutaten
-  local list = capacity.base_of(filter.name) == "ncs-catapult" and CATAPULT_NAMES or CARGO_NAMES
-  table.insert(list, filter.name)
-end
-catapult.set_check(function(name) return capacity.base_of(name) == "ncs-catapult" end)
+local CARGO_NAMES = {}
+for _, filter in pairs(capacity.FILTER) do table.insert(CARGO_NAMES, filter.name) end
 capsule_cargo.set_kind(function(name)
   local base = capacity.base_of(name)
   if base == CAPSULE then return "capsule" elseif base == "rocket-silo" then return "silo" end
@@ -326,7 +320,6 @@ local IGNITED =
 }
 
 local function on_rocket_launch_ordered(event)
-  catapult.on_rocket_launch_ordered(event)
   local silo = event.rocket_silo
   if silo and silo.valid and is_capsule(silo.name) then
     table.insert(storage.capsule_blasts, {silo = silo, surface = silo.surface, position = silo.position,
@@ -363,7 +356,6 @@ local function init_storage()
   storage.surface_planet = storage.surface_planet or {}
   storage.capsule_blasts = storage.capsule_blasts or {}
   capacity.init()
-  catapult.init()
   boost.init()
   hub_logistics.init()
   hub_supply.init()
@@ -480,7 +472,6 @@ script.on_event({defines.events.on_player_built_tile, defines.events.on_robot_bu
 script.on_event(defines.events.on_gui_checked_state_changed, capsule_cargo.on_gui_checked_state_changed)
 script.on_event(defines.events.on_entity_settings_pasted, function(event)
   capsule_cargo.on_entity_settings_pasted(event)
-  catapult.add(event.destination) -- Rezept eines anderen Planeten sofort zuruecksetzen
 end)
 script.on_event(defines.events.on_gui_closed, function(event)
   jump.on_gui_closed(event)
@@ -535,8 +526,7 @@ local function on_built(event)
   capacity.on_built(event)
   -- Kapsel merken; hat der Traglast-Tausch sie ersetzt, in der naechsten Sekunde neu zaehlen
   if capsule then
-    if built.valid and capacity.base_of(built.name) == "ncs-catapult" then catapult.add(built)
-    elseif built.valid then capsule_cargo.add(built) else storage.capsules_rescan = 0 end
+    if built.valid then capsule_cargo.add(built) else storage.capsules_rescan = 0 end
   end
   extractor.on_built(event)
   hub_supply.on_built(event)
@@ -588,7 +578,6 @@ script.on_nth_tick(1, robot_shells.update)
 -- Alle 5 Ticks: Kapsel-Explosionen und Triebwerk-Boost (seit 1.24.1 nicht mehr jeden Tick)
 script.on_nth_tick(boost.TICKS, function(event)
   process_blasts()
-  catapult.on_tick()
   boost.on_tick(event)
   suit.adopt_pending() -- T.H.U.D „Step out“ → Raumanzug
 end)
@@ -612,7 +601,6 @@ script.on_nth_tick(60, function(event)
   recall.update_all()
   capacity.process_pending()
   capsule_cargo.update_all(CARGO_NAMES)
-  catapult.update_all(CATAPULT_NAMES)
   -- Hub-Logistik geht alle Anforderer des Netzes durch: alle 3 s statt jede Sekunde (Optimierung 1.24.1)
   if event.tick % 180 == 0 then hub_logistics.update_all() end
   hub_supply.update_all()

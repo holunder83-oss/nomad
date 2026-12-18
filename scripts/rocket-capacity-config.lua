@@ -4,7 +4,7 @@
 local config = {}
 
 -- Silos, die mit der Forschung staerker werden (Original-Namen = Item-Namen)
-config.BASES = {"rocket-silo", "ncs-supply-capsule", "ncs-catapult"}
+config.BASES = {"rocket-silo", "ncs-supply-capsule"}
 
 -- Traglast pro Stufe als Vielfaches des Originals (Silo 1 t -> 5 t, Kapsel 250 kg -> 1,25 t)
 config.FACTORS = {1.5, 2, 3, 4, 5}

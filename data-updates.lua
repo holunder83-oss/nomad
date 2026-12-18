@@ -1,6 +1,5 @@
 -- Laeuft nach Space Age (data-updates), damit die Space-Age-Werte des Raketensilos schon gesetzt sind.
 require("prototypes.supply-capsule")
-require("prototypes.catapult") -- nach der Kapsel (Vorlage), vor den Traglast-Varianten
 require("prototypes.rocket-capacity") -- Varianten von Silo und Kapsel, deshalb danach
 require("prototypes.hub-quality") -- Forschungen "Mutterschiff-Hub: <Qualitaet>"
 require("prototypes.large-cargo-bay")

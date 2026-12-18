@@ -49,37 +49,15 @@ local function scale_keys(t, keys, k)
   end
 end
 
--- Auch fuer das Fracht-Katapult (prototypes/catapult.lua)
-local function scale_rocket(rocket, k)
-  scale_graphics(rocket, k)
-  rocket.collision_box = scale_box(rocket.collision_box, k)
-  scale_keys(rocket, {"rocket_initial_offset", "rocket_rise_offset", "cargo_attachment_offset",
-    "rocket_render_layer_switch_distance", "full_render_layer_switch_distance", "effects_fade_in_start_distance",
-    "effects_fade_in_end_distance", "rocket_visible_distance_from_center", "rocket_above_wires_slice_offset_from_center",
-    "rocket_air_object_slice_offset_from_center"}, k)
-end
-
--- Silo ohne collision_box/selection_box und Schaltungsanschluss
-local function scale_silo(silo, k)
-  scale_graphics(silo, k)
-  silo.hole_clipping_box = scale_box(silo.hole_clipping_box, k)
-  scale_keys(silo, {"door_back_open_offset", "door_front_open_offset", "silo_fade_out_start_distance",
-    "silo_fade_out_end_distance"}, k)
-  if silo.icon_draw_specification and silo.icon_draw_specification.shift then
-    silo.icon_draw_specification.shift = scale_vector(silo.icon_draw_specification.shift, k)
-  end
-  for _, hatch in pairs((silo.cargo_station_parameters or {}).hatch_definitions or {}) do
-    for key, value in pairs(hatch) do
-      if type(value) == "number" and key ~= "receiving_cargo_units" then hatch[key] = value * k
-      elseif key == "offset" or key == "pod_shadow_offset" then hatch[key] = scale_vector(value, k) end
-    end
-  end
-end
-
 -- Rakete: kleiner und schneller
 local rocket = table.deepcopy(data.raw["rocket-silo-rocket"]["rocket-silo-rocket"])
 rocket.name = "ncs-supply-capsule-rocket"
-scale_rocket(rocket, SCALE)
+scale_graphics(rocket, SCALE)
+rocket.collision_box = scale_box(rocket.collision_box, SCALE)
+scale_keys(rocket, {"rocket_initial_offset", "rocket_rise_offset", "cargo_attachment_offset",
+  "rocket_render_layer_switch_distance", "full_render_layer_switch_distance", "effects_fade_in_start_distance",
+  "effects_fade_in_end_distance", "rocket_visible_distance_from_center", "rocket_above_wires_slice_offset_from_center",
+  "rocket_air_object_slice_offset_from_center"}, SCALE)
 rocket.rising_speed = rocket.rising_speed * ROCKET_SPEED
 rocket.engine_starting_speed = rocket.engine_starting_speed * ROCKET_SPEED
 rocket.flying_speed = rocket.flying_speed * ROCKET_ACCELERATION
@@ -88,21 +66,32 @@ rocket.flying_acceleration = rocket.flying_acceleration * ROCKET_ACCELERATION
 local capsule = table.deepcopy(data.raw["rocket-silo"]["rocket-silo"])
 capsule.name = "ncs-supply-capsule"
 capsule.rocket_entity = "ncs-supply-capsule-rocket"
-scale_silo(capsule, SCALE)
+scale_graphics(capsule, SCALE)
 capsule.collision_box = {{-1.8, -1.8}, {1.8, 1.8}}
 capsule.selection_box = {{-2, -2}, {2, 2}}
+capsule.hole_clipping_box = scale_box(capsule.hole_clipping_box, SCALE)
+scale_keys(capsule, {"door_back_open_offset", "door_front_open_offset", "silo_fade_out_start_distance",
+  "silo_fade_out_end_distance"}, SCALE)
+if capsule.icon_draw_specification and capsule.icon_draw_specification.shift then
+  capsule.icon_draw_specification.shift = scale_vector(capsule.icon_draw_specification.shift, SCALE)
+end
+for _, hatch in pairs((capsule.cargo_station_parameters or {}).hatch_definitions or {}) do
+  for key, value in pairs(hatch) do
+    if type(value) == "number" and key ~= "receiving_cargo_units" then hatch[key] = value * SCALE
+    elseif key == "offset" or key == "pod_shadow_offset" then hatch[key] = scale_vector(value, SCALE) end
+  end
+end
 -- Schaltungsanschluss (seit 1.0.15, Meldung des Users: Kabel hingen noch an der Stelle des 9x9-Silos).
 -- scale_graphics verkleinert nur die Sprites, nicht die Kabelpunkte. Deshalb neu erzeugt wie beim Silo
 -- (circuit-connector-generated-definitions.lua), Versatz mit SCALE, Sprite in normaler Groesse.
-local function silo_connector(k)
-  local px = function(x, y) return util.by_pixel(x * k, y * k) end
+do
+  local px = function(x, y) return util.by_pixel(x * SCALE, y * SCALE) end
   local connector = {variation = 1, main_offset = px(139.5, 60), shadow_offset = px(175.5, 104), show_shadow = true,
     secondary_draw_order = 70}
   local unused = {variation = 25, main_offset = px(48.5, 104), shadow_offset = px(75.5, 129), show_shadow = true}
-  return circuit_connector_definitions.create_vector(universal_connector_template,
+  capsule.circuit_connector = circuit_connector_definitions.create_vector(universal_connector_template,
     {connector, unused, unused, unused})
 end
-capsule.circuit_connector = silo_connector(SCALE)
 capsule.times_to_blink = 1
 capsule.light_blinking_speed = capsule.light_blinking_speed * SPEED
 capsule.door_opening_speed = capsule.door_opening_speed * SPEED
@@ -289,5 +278,3 @@ data:extend(
   }),
   load_recipe("ncs-supply-capsule-load-generic", 10, {})
 })
-
-return {scale_rocket = scale_rocket, scale_silo = scale_silo, silo_connector = silo_connector}
