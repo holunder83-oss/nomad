@@ -6,7 +6,7 @@
 --      Planeten stehen koennen, und Gebaeude aus Planeten-Mods bleiben unveraendert.
 --   2. Rezepte, die an einen Planeten gebunden sind (Planeten-Science, Giesserei, Biokammer, EM-Anlage,
 --      Kryo-Anlage, Fusion, Bakterien ..., auch von Mod-Planeten), gehen auch im All.
---   3. Aquilo hat nur Fluessigkeiten, die sich nicht abfuellen lassen. Die Forschungen fuer Ammoniak-Becken,
+--   3. Aquilo hat nur Fluessigkeiten (Fluor und Ammoniak seit 1.1.5 in Faessern, prototypes/aquilo-barrels.lua). Die Forschungen fuer Ammoniak-Becken,
 --      Lithium- und Fluor-Quelle gibt es deshalb schon ab der Entdeckung von Aquilo, ohne Kryo-Pack.
 --   (Die Abfuellstation gab es bis 1.24.0; seit Assembler 2 auf Planeten erlaubt ist (1.22.0), war sie ueberfluessig.
 --    Alte Stationen werden zu Assembler 2: migrations/1.24.1-barrel-station.json.)

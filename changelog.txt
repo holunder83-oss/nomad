@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.5
+Date: 2027-01-01
+  Features:
+    - Fluorine and ammonia can now be filled into barrels (research "Fluid handling"), so you can send them from Aquilo up to the ship and make fluoroketone there without the floor extractor. The fluorine source and the ammonia pool remain as an infinite supply on the ship.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.4
 Date: 2026-12-08
   Features:
